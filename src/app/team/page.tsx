@@ -1,167 +1,15 @@
 'use client';
 import React, { useState } from 'react';
 import AppLayout from '@/components/AppLayout';
-import { PERSONS, PROJECTS, TASKS, DEPARTMENT_COLORS, type Person, type Department } from '@/data/mockData';
-import { Users, Search, Filter, X, ChevronRight, Briefcase, CheckCircle, Clock, AlertTriangle } from 'lucide-react';
-import Link from 'next/link';
+import { PERSONS, DEPARTMENT_COLORS, type Person, type Department } from '@/data/mockData';
+import { Users, Search, Filter, X, ChevronRight, AlertTriangle } from 'lucide-react';
+import MemberDetailModal from './components/MemberDetailModal';
 
 const DEPARTMENTS: Department[] = ['Elektronik', 'Yazılım', 'Mekanik', 'Test', 'Otomasyon', 'Donanım', 'Saha', 'Ürün', 'Lojistik', 'Destek'];
 
 const DEPT_COUNTS: Record<Department, number> = {
   Elektronik: 16, Yazılım: 15, Mekanik: 8, Test: 10, Otomasyon: 10, Donanım: 8, Saha: 9, Ürün: 8, Lojistik: 8, Destek: 7,
 };
-
-interface PersonModalProps {
-  person: Person;
-  onClose: () => void;
-}
-
-function PersonModal({ person, onClose }: PersonModalProps) {
-  const personTasks = TASKS.filter(t => t.assigneeId === person.id);
-  const personProjects = PROJECTS.filter(p =>
-    personTasks.some(t => t.projectId === p.id)
-  );
-  const deptColor = DEPARTMENT_COLORS[person.department] || '#94a3b8';
-
-  const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
-  const workloadMonths = months.map((m, i) => ({
-    month: m,
-    load: Math.max(0, Math.round((person.activeTasks * (Math.sin(i * 0.8 + 1) * 0.4 + 0.6)))),
-  }));
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={onClose}>
-      <div className="bg-card border border-border rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl" onClick={e => e.stopPropagation()}>
-        {/* Header */}
-        <div className="flex items-start justify-between p-6 border-b border-border">
-          <div className="flex items-center gap-4">
-            <div
-              className="w-14 h-14 rounded-xl flex items-center justify-center text-lg font-bold text-white shrink-0"
-              style={{ backgroundColor: deptColor }}
-            >
-              {person.avatar}
-            </div>
-            <div>
-              <h2 className="text-xl font-bold text-foreground">{person.name}</h2>
-              <p className="text-sm text-muted-foreground">{person.title}</p>
-              <span
-                className="inline-block text-xs font-semibold px-2 py-0.5 rounded-full mt-1"
-                style={{ backgroundColor: `${deptColor}20`, color: deptColor }}
-              >
-                {person.department}
-              </span>
-            </div>
-          </div>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
-            <X size={18} />
-          </button>
-        </div>
-
-        <div className="p-6 space-y-6">
-          {/* Stats */}
-          <div className="grid grid-cols-3 gap-3">
-            {[
-              { label: 'Aktif Proje', value: person.activeProjects, icon: Briefcase, color: '#3b7dd8' },
-              { label: 'Aktif Görev', value: person.activeTasks, icon: Clock, color: '#f97316' },
-              { label: 'Tamamlanan', value: person.completedTasks, icon: CheckCircle, color: '#22c55e' },
-            ].map(s => (
-              <div key={s.label} className="bg-muted/30 rounded-xl p-4 text-center border border-border">
-                <s.icon size={18} className="mx-auto mb-2" style={{ color: s.color }} />
-                <p className="text-2xl font-bold tabular-nums" style={{ color: s.color }}>{s.value}</p>
-                <p className="text-xs text-muted-foreground mt-1">{s.label}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Workload Timeline */}
-          <div>
-            <h3 className="text-sm font-semibold text-foreground mb-3">2026 Yük Zaman Çizelgesi</h3>
-            <div className="flex items-end gap-1 h-16">
-              {workloadMonths.map(m => (
-                <div key={m.month} className="flex-1 flex flex-col items-center gap-1">
-                  <div
-                    className="w-full rounded-t transition-all duration-300 hover:opacity-80 cursor-pointer"
-                    style={{
-                      height: `${Math.max(4, (m.load / (person.activeTasks + 2)) * 48)}px`,
-                      backgroundColor: m.load > person.activeTasks * 0.8 ? '#f97316' : deptColor,
-                    }}
-                    title={`${m.month}: ${m.load} görev`}
-                  />
-                  <span className="text-xs text-muted-foreground" style={{ fontSize: '9px' }}>{m.month}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Active Tasks */}
-          {personTasks.length > 0 && (
-            <div>
-              <h3 className="text-sm font-semibold text-foreground mb-3">Aktif Görevler</h3>
-              <div className="space-y-2">
-                {personTasks.slice(0, 5).map(task => (
-                  <Link
-                    key={task.id}
-                    href="/task-kanban-panel"
-                    className="flex items-center justify-between p-3 rounded-lg bg-muted/30 hover:bg-muted/60 border border-transparent hover:border-border transition-all cursor-pointer"
-                    onClick={onClose}
-                  >
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-foreground truncate">{task.name}</p>
-                      <p className="text-xs text-muted-foreground">{task.startDate} → {task.endDate}</p>
-                    </div>
-                    <span
-                      className="text-xs font-semibold px-2 py-0.5 rounded-full ml-2 shrink-0"
-                      style={{
-                        backgroundColor: task.status === 'Gecikmiş' ? '#ef444420' : task.status === 'Tamamlandı' ? '#22c55e20' : '#3b7dd820',
-                        color: task.status === 'Gecikmiş' ? '#ef4444' : task.status === 'Tamamlandı' ? '#22c55e' : '#3b7dd8',
-                      }}
-                    >
-                      {task.status}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Projects */}
-          {personProjects.length > 0 && (
-            <div>
-              <h3 className="text-sm font-semibold text-foreground mb-3">Bağlı Projeler</h3>
-              <div className="space-y-2">
-                {personProjects.slice(0, 4).map(proj => (
-                  <Link
-                    key={proj.id}
-                    href="/projects"
-                    className="flex items-center justify-between p-3 rounded-lg bg-muted/30 hover:bg-muted/60 border border-transparent hover:border-border transition-all cursor-pointer"
-                    onClick={onClose}
-                  >
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-foreground truncate">{proj.name}</p>
-                      <div className="w-full bg-muted rounded-full h-1.5 mt-1.5">
-                        <div
-                          className="h-1.5 rounded-full"
-                          style={{ width: `${proj.completionPercent}%`, backgroundColor: deptColor }}
-                        />
-                      </div>
-                    </div>
-                    <span className="text-xs font-bold ml-3 shrink-0" style={{ color: deptColor }}>{proj.completionPercent}%</span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Contact */}
-          <div className="bg-muted/20 rounded-xl p-4 border border-border">
-            <p className="text-xs text-muted-foreground mb-1">E-posta</p>
-            <p className="text-sm font-medium text-foreground">{person.email}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default function TeamPage() {
   const [search, setSearch] = useState('');
@@ -332,9 +180,9 @@ export default function TeamPage() {
         )}
       </div>
 
-      {/* Person Detail Modal */}
+      {/* Member Detail Modal */}
       {selectedPerson && (
-        <PersonModal person={selectedPerson} onClose={() => setSelectedPerson(null)} />
+        <MemberDetailModal person={selectedPerson} onClose={() => setSelectedPerson(null)} />
       )}
     </AppLayout>
   );
