@@ -9,6 +9,257 @@ export type RiskStatus = 'Açık' | 'Riskli' | 'Çözüm Aranıyor' | 'Kapatıld
 export type UserRole =
   | 'Ar-Ge Direktörü' |'Departman Lideri' |'Proje Yöneticisi' |'Kıdemli Mühendis' |'Mühendis' |'Teknisyen' |'Uzman' |'Geliştirici' |'Test Mühendisi' |'Saha Mühendisi';
 
+// ─── NEW: 6 Personnel Role Definitions ───────────────────────────────────────
+export type PersonnelRoleKey =
+  | 'arge-personeli' |'proje-lideri' |'departman-lideri' |'urun-yoneticisi' |'arge-temsilcisi' |'arge-yoneticisi';
+
+export interface PersonnelRoleDefinition {
+  key: PersonnelRoleKey;
+  title: string;
+  subtitle: string;
+  description: string;
+  responsibilities: string[];
+  icon: string;
+  color: string;
+  bgColor: string;
+}
+
+export const PERSONNEL_ROLES: PersonnelRoleDefinition[] = [
+  {
+    key: 'arge-personeli',
+    title: 'Ar-Ge Personeli',
+    subtitle: 'Tüm Personel',
+    description: 'Ar-Ge merkezi bünyesinde görev yapan tüm mühendis, teknisyen ve uzmanları kapsar. Proje ve görev bazında çalışır, departman liderine raporlar.',
+    responsibilities: [
+      'Atanan görevleri zamanında tamamlamak',
+      'Gecikme durumunda neden ve öneri bildirmek',
+      'Teknik dokümantasyon hazırlamak',
+      'Risk ve sorunları raporlamak',
+      'Departman içi bilgi paylaşımına katkı sağlamak',
+    ],
+    icon: '👷',
+    color: '#3b7dd8',
+    bgColor: '#e8f0fb',
+  },
+  {
+    key: 'proje-lideri',
+    title: 'Proje Lideri',
+    subtitle: 'Çok Departmanlı Proje Koordinatörü',
+    description: 'Birden fazla departmanı ilgilendiren projelerin koordinasyonundan sorumludur. Proje kapsamı, zaman çizelgesi ve kaynak yönetimini üstlenir.',
+    responsibilities: [
+      'Proje planı ve zaman çizelgesi oluşturmak',
+      'Departmanlar arası koordinasyonu sağlamak',
+      'Proje risklerini izlemek ve yönetmek',
+      'Paydaşlara düzenli ilerleme raporu sunmak',
+      'Kaynak tahsisi ve önceliklendirme yapmak',
+    ],
+    icon: '🎯',
+    color: '#8b5cf6',
+    bgColor: '#f3f0ff',
+  },
+  {
+    key: 'departman-lideri',
+    title: 'Departman Lideri',
+    subtitle: 'Uzmanlık Alanı Lideri',
+    description: 'Belirli bir uzmanlık alanının (örn. Elektronik Grubu) teknik ve operasyonel liderliğini üstlenir. Departman içi görev dağılımı ve kalite kontrolünden sorumludur.',
+    responsibilities: [
+      'Departman kaynaklarını yönetmek ve görev dağılımı yapmak',
+      'Teknik standartları belirlemek ve uygulatmak',
+      'Personel gelişimini desteklemek',
+      'Departman performans metriklerini izlemek',
+      'Çapraz departman projelerinde teknik temsil sağlamak',
+    ],
+    icon: '🏛️',
+    color: '#22c55e',
+    bgColor: '#f0fdf4',
+  },
+  {
+    key: 'urun-yoneticisi',
+    title: 'Ürün Yöneticisi',
+    subtitle: 'Çok Departmanlı Ürün Gözetmeni',
+    description: 'Birden fazla departmanı ilgilendiren ürünlerin tüm yaşam döngüsünü gözeten kişidir. Ürün vizyonunu belirler, önceliklendirme yapar ve pazar gereksinimlerini teknik ekibe aktarır.',
+    responsibilities: [
+      'Ürün yol haritasını oluşturmak ve güncel tutmak',
+      'Müşteri ve pazar gereksinimlerini analiz etmek',
+      'Departmanlar arası ürün önceliklendirmesi yapmak',
+      'Ürün lansmanı ve teslimat süreçlerini koordine etmek',
+      'Ürün performans metriklerini takip etmek',
+    ],
+    icon: '📦',
+    color: '#f97316',
+    bgColor: '#fff7ed',
+  },
+  {
+    key: 'arge-temsilcisi',
+    title: 'Ar-Ge Merkezi Temsilcisi',
+    subtitle: 'Pınar Tüzün',
+    description: 'Ar-Ge merkezinin resmi temsilcisidir. Dış paydaşlar, devlet kurumları ve teşvik programlarıyla ilişkileri yönetir. Ar-Ge faaliyetlerinin mevzuata uygunluğunu denetler.',
+    responsibilities: [
+      'Ar-Ge teşvik ve destek programlarını takip etmek',
+      'Resmi raporlama ve denetim süreçlerini yönetmek',
+      'Dış paydaşlarla ilişkileri koordine etmek',
+      'Ar-Ge mevzuat uyumluluğunu sağlamak',
+      'Ar-Ge merkezi akreditasyon süreçlerini yürütmek',
+    ],
+    icon: '🏢',
+    color: '#06b6d4',
+    bgColor: '#ecfeff',
+  },
+  {
+    key: 'arge-yoneticisi',
+    title: 'Ar-Ge Merkezi Yöneticisi',
+    subtitle: 'Genel Yönetim',
+    description: 'Ar-Ge merkezinin tüm stratejik ve operasyonel yönetiminden sorumludur. Tüm departman liderleri ve proje liderlerine üst yönetim olarak rehberlik eder.',
+    responsibilities: [
+      'Ar-Ge stratejisi ve bütçesini belirlemek',
+      'Tüm departman ve proje liderlerini yönetmek',
+      'Üst yönetime ve yönetim kuruluna raporlamak',
+      'Ar-Ge merkezi büyüme ve yetenek stratejisini oluşturmak',
+      'Kritik karar noktalarında nihai onay vermek',
+    ],
+    icon: '⭐',
+    color: '#eab308',
+    bgColor: '#fefce8',
+  },
+];
+
+// ─── NEW: Delay Report ────────────────────────────────────────────────────────
+export interface DelayReport {
+  id: string;
+  taskId: string;
+  projectId: string;
+  reporterId: string;
+  date: string;
+  delayReason: string;
+  improvementSuggestion: string;
+  delayDays: number;
+}
+
+export const DELAY_REPORTS: DelayReport[] = [
+  {
+    id: 'dr-001',
+    taskId: 'tsk-005',
+    projectId: 'prj-004',
+    reporterId: 'p-019',
+    date: '12.05.2026',
+    delayReason: 'GPS modülünün offline modda veri senkronizasyonu beklenenden çok daha karmaşık çıktı. Üçüncü parti kütüphane dokümantasyonu yetersizdi ve ek araştırma gerekti.',
+    improvementSuggestion: 'Proje başlangıcında üçüncü parti kütüphaneler için PoC (Proof of Concept) aşaması eklenmeli. Kütüphane seçimi daha erken yapılmalı.',
+    delayDays: 25,
+  },
+  {
+    id: 'dr-002',
+    taskId: 'tsk-005',
+    projectId: 'prj-004',
+    reporterId: 'p-039',
+    date: '13.05.2026',
+    delayReason: 'Test ortamı kurulumu için gerekli cihazlar zamanında temin edilemedi. Saha test cihazları başka projede kullanımdaydı.',
+    improvementSuggestion: 'Cihaz rezervasyon sistemi kurulmalı. Saha test ekipmanları için proje bazlı takvim oluşturulmalı.',
+    delayDays: 25,
+  },
+  {
+    id: 'dr-003',
+    taskId: 'tsk-018',
+    projectId: 'prj-003',
+    reporterId: 'p-029',
+    date: '30.04.2026',
+    delayReason: 'Güvenlik protokolü güncellemesi için gerekli sertifika yenileme süreci beklenenden uzun sürdü. Tedarikçi yanıt süresi 3 haftayı aştı.',
+    improvementSuggestion: 'Sertifika yenileme süreçleri için minimum 6 hafta önceden başlanmalı. Alternatif tedarikçi listesi hazırlanmalı.',
+    delayDays: 10,
+  },
+  {
+    id: 'dr-004',
+    taskId: 'tsk-018',
+    projectId: 'prj-003',
+    reporterId: 'p-017',
+    date: '01.05.2026',
+    delayReason: 'Güvenlik gereksinimlerinin kapsamı proje ortasında genişletildi. Yeni düzenleyici gereksinimler ek iş yükü oluşturdu.',
+    improvementSuggestion: 'Kapsam değişikliği yönetimi için resmi bir süreç tanımlanmalı. Kapsam değişikliği onay mekanizması oluşturulmalı.',
+    delayDays: 10,
+  },
+  {
+    id: 'dr-005',
+    taskId: 'tsk-010',
+    projectId: 'prj-002',
+    reporterId: 'p-005',
+    date: '05.05.2026',
+    delayReason: 'Enerji sapma analizinde kullanılan ölçüm cihazlarının kalibrasyon tarihleri geçmişti. Yeniden kalibrasyon için dış servis gerekti.',
+    improvementSuggestion: 'Ölçüm cihazları için periyodik kalibrasyon takvimi oluşturulmalı ve sistem tarafından otomatik hatırlatma yapılmalı.',
+    delayDays: 4,
+  },
+  {
+    id: 'dr-006',
+    taskId: 'tsk-012',
+    projectId: 'prj-001',
+    reporterId: 'p-003',
+    date: '03.05.2026',
+    delayReason: 'Kritik IC bileşeni için tek tedarikçiye bağımlılık vardı. Tedarikçi stok sıkıntısı yaşadı ve alternatif bulunamadı.',
+    improvementSuggestion: 'Kritik bileşenler için en az 2 onaylı tedarikçi listesi tutulmalı. Stok seviyesi için minimum eşik değerleri belirlenmeli.',
+    delayDays: 5,
+  },
+];
+
+// ─── NEW: Mock AI Summary for delay reports ───────────────────────────────────
+export const DELAY_AI_SUMMARY = {
+  generatedAt: '05.05.2026 15:30',
+  totalReports: 6,
+  topThemes: [
+    { theme: 'Tedarik Zinciri Bağımlılığı', count: 2, severity: 'Yüksek' },
+    { theme: 'Üçüncü Parti Kütüphane/Araç Riski', count: 1, severity: 'Orta' },
+    { theme: 'Ekipman ve Kalibrasyon Yönetimi', count: 1, severity: 'Orta' },
+    { theme: 'Kapsam Değişikliği Yönetimi', count: 1, severity: 'Yüksek' },
+    { theme: 'Kaynak Çakışması', count: 1, severity: 'Orta' },
+  ],
+  summary: `Son 30 günde 6 gecikme raporu analiz edildi. Raporların %33'ü tedarik zinciri bağımlılığından kaynaklanıyor — kritik bileşenler için tek tedarikçiye bağımlılık en sık tekrarlayan tema. Kapsam değişikliği yönetimi eksikliği iki farklı projede gecikmeye yol açmış. Personel önerilerinin ortak paydası: erken PoC aşamaları, çoklu tedarikçi stratejisi ve otomatik kalibrasyon takvimleri. Bu üç önlem hayata geçirilirse mevcut gecikmelerin tahminen %60'ı önlenebilir.`,
+  actionItems: [
+    'Kritik bileşenler için ikincil tedarikçi onay süreci başlatılmalı',
+    'Proje başlangıç şablonuna PoC aşaması eklenmeli',
+    'Ölçüm ekipmanları için otomatik kalibrasyon hatırlatma sistemi kurulmalı',
+    'Kapsam değişikliği için resmi onay mekanizması tanımlanmalı',
+    'Saha test ekipmanları için proje bazlı rezervasyon takvimi oluşturulmalı',
+  ],
+};
+
+// ─── NEW: Change Log Entry ────────────────────────────────────────────────────
+export interface ChangeLogEntry {
+  id: string;
+  timestamp: string;
+  entityType: 'Görev' | 'Proje' | 'Risk' | 'Personel' | 'Dosya';
+  entityId: string;
+  entityName: string;
+  field: string;
+  oldValue: string;
+  newValue: string;
+  changedById: string;
+  projectId?: string;
+  isImportant: boolean;
+}
+
+export const CHANGE_LOG: ChangeLogEntry[] = [
+  { id: 'cl-001', timestamp: '05.05.2026 14:18', entityType: 'Görev', entityId: 'tsk-001', entityName: 'PCB Rev4 Layout', field: 'Durum', oldValue: 'Plan', newValue: 'Yapılıyor', changedById: 'p-031', projectId: 'prj-008', isImportant: false },
+  { id: 'cl-002', timestamp: '05.05.2026 13:55', entityType: 'Görev', entityId: 'tsk-010', entityName: 'Enerji Sapma Analizi', field: 'Durum', oldValue: 'Yapılıyor', newValue: 'Riskli', changedById: 'p-005', projectId: 'prj-002', isImportant: true },
+  { id: 'cl-003', timestamp: '05.05.2026 13:30', entityType: 'Proje', entityId: 'prj-004', entityName: 'Saha Mobile App', field: 'Durum', oldValue: 'Aktif', newValue: 'Kritik', changedById: 'p-039', projectId: 'prj-004', isImportant: true },
+  { id: 'cl-004', timestamp: '05.05.2026 12:45', entityType: 'Risk', entityId: 'rsk-005', entityName: 'Mobil Uygulama GPS Hatası', field: 'Durum', oldValue: 'Çözüm Aranıyor', newValue: 'Açık', changedById: 'p-019', projectId: 'prj-004', isImportant: true },
+  { id: 'cl-005', timestamp: '05.05.2026 11:20', entityType: 'Görev', entityId: 'tsk-012', entityName: 'PCB Stok Yönetimi', field: 'Öncelik', oldValue: 'Yüksek', newValue: 'Kritik', changedById: 'p-002', projectId: 'prj-001', isImportant: true },
+  { id: 'cl-006', timestamp: '05.05.2026 10:05', entityType: 'Görev', entityId: 'tsk-018', entityName: 'Güvenlik Protokolü Güncelleme', field: 'Bitiş Tarihi', oldValue: '25.04.2026', newValue: '15.05.2026', changedById: 'p-029', projectId: 'prj-003', isImportant: true },
+  { id: 'cl-007', timestamp: '04.05.2026 17:40', entityType: 'Görev', entityId: 'tsk-006', entityName: 'Firmware Güncelleme v2.4', field: 'Durum', oldValue: 'Yapılıyor', newValue: 'Test', changedById: 'p-020', projectId: 'prj-001', isImportant: false },
+  { id: 'cl-008', timestamp: '04.05.2026 16:30', entityType: 'Proje', entityId: 'prj-003', entityName: 'SCADA 2026', field: 'Tamamlanma %', oldValue: '%28', newValue: '%32', changedById: 'p-017', projectId: 'prj-003', isImportant: false },
+  { id: 'cl-009', timestamp: '04.05.2026 15:10', entityType: 'Risk', entityId: 'rsk-002', entityName: 'PCB Stok Sıkıntısı', field: 'Durum', oldValue: 'Açık', newValue: 'Riskli', changedById: 'p-003', projectId: 'prj-001', isImportant: true },
+  { id: 'cl-010', timestamp: '04.05.2026 14:00', entityType: 'Görev', entityId: 'tsk-005', entityName: 'Mobil App Hata Ayıklama', field: 'Durum', oldValue: 'Yapılıyor', newValue: 'Gecikmiş', changedById: 'p-019', projectId: 'prj-004', isImportant: true },
+  { id: 'cl-011', timestamp: '04.05.2026 11:45', entityType: 'Görev', entityId: 'tsk-009', entityName: 'IoT Protokol Entegrasyonu', field: 'Öncelik', oldValue: 'Orta', newValue: 'Yüksek', changedById: 'p-055', projectId: 'prj-007', isImportant: false },
+  { id: 'cl-012', timestamp: '03.05.2026 16:20', entityType: 'Proje', entityId: 'prj-002', entityName: 'Enerji İzleme Sistemi', field: 'Bitiş Tarihi', oldValue: '30.09.2026', newValue: '31.10.2026', changedById: 'p-017', projectId: 'prj-002', isImportant: true },
+  { id: 'cl-013', timestamp: '03.05.2026 14:30', entityType: 'Görev', entityId: 'tsk-004', entityName: 'Test Raporu Donanım', field: 'Durum', oldValue: 'Test', newValue: 'Tamamlandı', changedById: 'p-040', projectId: 'prj-005', isImportant: false },
+  { id: 'cl-014', timestamp: '03.05.2026 10:15', entityType: 'Risk', entityId: 'rsk-004', entityName: 'Firmware Kritik Hata', field: 'Durum', oldValue: 'Açık', newValue: 'Kapatıldı', changedById: 'p-040', projectId: 'prj-005', isImportant: false },
+  { id: 'cl-015', timestamp: '02.05.2026 15:00', entityType: 'Görev', entityId: 'tsk-013', entityName: 'SCADA Arayüz Tasarımı', field: 'Durum', oldValue: 'Plan', newValue: 'Plan Dışı', changedById: 'p-018', projectId: 'prj-003', isImportant: true },
+  { id: 'cl-016', timestamp: '02.05.2026 11:30', entityType: 'Proje', entityId: 'prj-008', entityName: 'PCB Revizyon 4.0', field: 'Durum', oldValue: 'Aktif', newValue: 'Kritik', changedById: 'p-002', projectId: 'prj-008', isImportant: true },
+  { id: 'cl-017', timestamp: '01.05.2026 17:00', entityType: 'Görev', entityId: 'tsk-019', entityName: 'Batarya Yönetim Sistemi', field: 'Atanan Kişi', oldValue: 'Atanmamış', newValue: 'Berna Aydın', changedById: 'p-017', projectId: 'prj-002', isImportant: false },
+  { id: 'cl-018', timestamp: '01.05.2026 14:20', entityType: 'Görev', entityId: 'tsk-020', entityName: 'API Entegrasyon Katmanı', field: 'Durum', oldValue: 'Plan', newValue: 'Yapılıyor', changedById: 'p-020', projectId: 'prj-010', isImportant: false },
+  { id: 'cl-019', timestamp: '30.04.2026 16:45', entityType: 'Risk', entityId: 'rsk-007', entityName: 'SCADA Güvenlik Açığı', field: 'Durum', oldValue: 'Açık', newValue: 'Riskli', changedById: 'p-029', projectId: 'prj-003', isImportant: true },
+  { id: 'cl-020', timestamp: '30.04.2026 10:00', entityType: 'Proje', entityId: 'prj-007', entityName: 'Endüstriyel IoT Gateway', field: 'Tamamlanma %', oldValue: '%15', newValue: '%21', changedById: 'p-049', projectId: 'prj-007', isImportant: false },
+  // Year-transition entries (Dec 2025 → Jan 2026)
+  { id: 'cl-021', timestamp: '31.12.2025 23:55', entityType: 'Proje', entityId: 'prj-002', entityName: 'Enerji İzleme Sistemi', field: 'Yıl Geçişi', oldValue: '2025 Dönemi', newValue: '2026 Dönemine Devredildi', changedById: 'p-001', projectId: 'prj-002', isImportant: true },
+  { id: 'cl-022', timestamp: '02.01.2026 09:00', entityType: 'Proje', entityId: 'prj-002', entityName: 'Enerji İzleme Sistemi', field: 'Başlangıç (2026)', oldValue: '-', newValue: '10.01.2026 olarak güncellendi', changedById: 'p-017', projectId: 'prj-002', isImportant: true },
+];
+
 export interface Person {
   id: string;
   name: string;
@@ -118,7 +369,7 @@ export const PERSONS: Person[] = [
   { id: 'p-017', name: 'Aytem Çelik', title: 'Departman Lideri', department: 'Yazılım', email: 'aytem.celik@eliar.com.tr', avatar: 'AÇ', activeProjects: 4, activeTasks: 7, completedTasks: 38 },
   { id: 'p-018', name: 'Seda Arman', title: 'Geliştirici', department: 'Yazılım', email: 'seda.arman@eliar.com.tr', avatar: 'SA', activeProjects: 3, activeTasks: 6, completedTasks: 25 },
   { id: 'p-019', name: 'Zeynep Erdek', title: 'Geliştirici', department: 'Yazılım', email: 'zeynep.erdek@eliar.com.tr', avatar: 'ZE', activeProjects: 2, activeTasks: 5, completedTasks: 21 },
-  { id: 'p-020', name: 'Burak Kaya', title: 'Kıdemli Geliştirici', department: 'Yazılım', email: 'burak.kaya@eliar.com.tr', avatar: 'BK', activeProjects: 3, activeTasks: 6, completedTasks: 29 },
+  { id: 'p-020', name: 'Burak Kaya', title: 'Kıdemli Mühendis', department: 'Yazılım', email: 'burak.kaya@eliar.com.tr', avatar: 'BK', activeProjects: 3, activeTasks: 6, completedTasks: 29 },
   { id: 'p-021', name: 'Emre Akın', title: 'Geliştirici', department: 'Yazılım', email: 'emre.akin@eliar.com.tr', avatar: 'EA', activeProjects: 2, activeTasks: 4, completedTasks: 18 },
   { id: 'p-022', name: 'Cansu Yılmaz', title: 'Uzman', department: 'Yazılım', email: 'cansu.yilmaz@eliar.com.tr', avatar: 'CY', activeProjects: 2, activeTasks: 5, completedTasks: 20 },
   { id: 'p-023', name: 'Tolga Özer', title: 'Geliştirici', department: 'Yazılım', email: 'tolga.ozer@eliar.com.tr', avatar: 'TÖ', activeProjects: 2, activeTasks: 4, completedTasks: 16 },
@@ -127,7 +378,7 @@ export const PERSONS: Person[] = [
   { id: 'p-026', name: 'Merve Doğan', title: 'Uzman', department: 'Yazılım', email: 'merve.dogan@eliar.com.tr', avatar: 'MD', activeProjects: 2, activeTasks: 4, completedTasks: 15 },
   { id: 'p-027', name: 'Kaan Arslan', title: 'Geliştirici', department: 'Yazılım', email: 'kaan.arslan@eliar.com.tr', avatar: 'KA', activeProjects: 1, activeTasks: 3, completedTasks: 11 },
   { id: 'p-028', name: 'Şule Aydın', title: 'Geliştirici', department: 'Yazılım', email: 'sule.aydin@eliar.com.tr', avatar: 'ŞA', activeProjects: 2, activeTasks: 4, completedTasks: 13 },
-  { id: 'p-029', name: 'Barış Özdemir', title: 'Kıdemli Geliştirici', department: 'Yazılım', email: 'baris.ozdemir@eliar.com.tr', avatar: 'BÖ', activeProjects: 3, activeTasks: 5, completedTasks: 23 },
+  { id: 'p-029', name: 'Barış Özdemir', title: 'Kıdemli Mühendis', department: 'Yazılım', email: 'baris.ozdemir@eliar.com.tr', avatar: 'BÖ', activeProjects: 3, activeTasks: 5, completedTasks: 23 },
   { id: 'p-030', name: 'İrem Yıldız', title: 'Geliştirici', department: 'Yazılım', email: 'irem.yildiz@eliar.com.tr', avatar: 'İY', activeProjects: 2, activeTasks: 4, completedTasks: 14 },
   { id: 'p-031', name: 'Melih Şahin', title: 'Departman Lideri', department: 'Mekanik', email: 'melih.sahin@eliar.com.tr', avatar: 'MŞ', activeProjects: 3, activeTasks: 7, completedTasks: 35 },
   { id: 'p-032', name: 'Arda Kılıç', title: 'Mühendis', department: 'Mekanik', email: 'arda.kilic@eliar.com.tr', avatar: 'AK', activeProjects: 2, activeTasks: 4, completedTasks: 18 },
@@ -212,6 +463,9 @@ export const PROJECTS: Project[] = [
   { id: 'prj-008', name: 'PCB Revizyon 4.0', leadId: 'p-002', department: ['Elektronik', 'Mekanik'], activeTaskCount: 18, completedTaskCount: 12, totalTaskCount: 30, startDate: '04.03.2026', endDate: '30.05.2026', status: 'Kritik', completionPercent: 40 },
   { id: 'prj-009', name: 'Güç Kaynağı Optimizasyonu', leadId: 'p-014', department: ['Elektronik', 'Test'], activeTaskCount: 10, completedTaskCount: 5, totalTaskCount: 15, startDate: '01.04.2026', endDate: '30.06.2026', status: 'Aktif', completionPercent: 33 },
   { id: 'prj-010', name: 'Lojistik Takip Sistemi', leadId: 'p-084', department: ['Yazılım', 'Lojistik'], activeTaskCount: 14, completedTaskCount: 4, totalTaskCount: 18, startDate: '01.05.2026', endDate: '31.10.2026', status: 'Aktif', completionPercent: 22 },
+  // Year-spanning project (Dec 2025 → Mar 2026)
+  { id: 'prj-011', name: 'Güvenlik Sertifikasyon 2025→2026', leadId: 'p-029', department: ['Yazılım', 'Test'], activeTaskCount: 8, completedTaskCount: 14, totalTaskCount: 22, startDate: '01.11.2025', endDate: '28.02.2026', status: 'Tamamlandı', completionPercent: 100 },
+  { id: 'prj-012', name: 'Yıllık Altyapı Yenileme', leadId: 'p-001', department: ['Donanım', 'Yazılım', 'Destek'], activeTaskCount: 5, completedTaskCount: 18, totalTaskCount: 23, startDate: '15.11.2025', endDate: '15.03.2026', status: 'Tamamlandı', completionPercent: 100 },
 ];
 
 export const TASKS: Task[] = [

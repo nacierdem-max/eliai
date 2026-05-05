@@ -48,9 +48,9 @@ module.exports = {
         mono: ['var(--font-mono)', 'monospace'],
       },
       boxShadow: {
-        card: '0 1px 3px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3)',
-        elevated: '0 4px 16px rgba(0,0,0,0.5)',
-        modal: '0 20px 60px rgba(0,0,0,0.7)',
+        card: '0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05)',
+        elevated: '0 4px 16px rgba(0,0,0,0.1)',
+        modal: '0 20px 60px rgba(0,0,0,0.18)',
       },
       animation: {
         'fade-in': 'fadeIn 0.2s ease-in-out',
