@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, ChevronDown, Zap, Users, AlertTriangle, FolderKanban, ArrowRight } from 'lucide-react';
+import { Search, ChevronDown, Zap, Users, AlertTriangle, FolderKanban, ArrowRight, BookOpen } from 'lucide-react';
 import AppLogo from '@/components/ui/AppLogo';
 import DepartmentBadge from '@/components/ui/DepartmentBadge';
 import { PERSONS, type Person } from '@/data/mockData';
@@ -30,6 +30,10 @@ export default function LoginPageClient() {
     setIsLoading(true);
     await new Promise(resolve => setTimeout(resolve, 600));
     router.push('/dashboard');
+  };
+
+  const handleOnboarding = () => {
+    router.push('/onboarding');
   };
 
   return (
@@ -232,6 +236,20 @@ export default function LoginPageClient() {
                 <ArrowRight size={16} />
               </>
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOnboarding}
+            className="w-full flex items-center justify-center gap-2 font-semibold py-2.5 rounded-xl transition-all duration-150 active:scale-95 mt-2"
+            style={{
+              background: '#f5f5f7',
+              color: '#3a3a3c',
+              border: '1px solid #d2d2d7',
+            }}
+          >
+            <BookOpen size={16} />
+            <span>Rol Tanımlarını Gör (Onboarding)</span>
           </button>
 
           <p className="text-center text-xs mt-4" style={{ color: '#6e6e73' }}>

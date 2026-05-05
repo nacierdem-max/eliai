@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import AppLayout from '@/components/AppLayout';
-import { PROJECTS, PERSONS, TASKS, DEPARTMENT_COLORS, type Project } from '@/data/mockData';
+import { PROJECTS, PERSONS, TASKS, DEPARTMENT_COLORS, type Project, type Department } from '@/data/mockData';
 import { FolderKanban, Search, Filter, ChevronRight, CheckCircle, AlertTriangle, Clock, X } from 'lucide-react';
 import Link from 'next/link';
 
@@ -159,14 +159,17 @@ function ProjectModal({ project, onClose }: ProjectModalProps) {
 export default function ProjectsPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('Tümü');
+  const [deptFilter, setDeptFilter] = useState<string>('Tümü');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   const statuses = ['Tümü', 'Aktif', 'Kritik', 'Beklemede', 'Tamamlandı'];
+  const departments: string[] = ['Tümü', 'Elektronik', 'Yazılım', 'Mekanik', 'Test', 'Otomasyon', 'Donanım', 'Saha', 'Ürün', 'Lojistik', 'Destek'];
 
   const filtered = PROJECTS.filter(p => {
     const matchSearch = p.name.toLowerCase().includes(search.toLowerCase());
     const matchStatus = statusFilter === 'Tümü' || p.status === statusFilter;
-    return matchSearch && matchStatus;
+    const matchDept = deptFilter === 'Tümü' || p.department.includes(deptFilter as Department);
+    return matchSearch && matchStatus && matchDept;
   });
 
   return (
@@ -176,7 +179,7 @@ export default function ProjectsPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-foreground">Projeler</h1>
-            <p className="text-muted-foreground text-sm mt-1">{PROJECTS.length} aktif proje · 2026 Dönemi</p>
+            <p className="text-muted-foreground text-sm mt-1">{PROJECTS.length} proje · 2025–2026 Dönemi</p>
           </div>
           <div className="flex items-center gap-2">
             <button className="btn-ghost text-sm flex items-center gap-2">
@@ -218,6 +221,32 @@ export default function ProjectsPage() {
               className="pl-9 pr-4 py-1.5 bg-muted/40 border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-all w-48"
             />
           </div>
+        </div>
+
+        {/* Department filter */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-xs font-semibold text-muted-foreground mr-1">Departman:</span>
+          {departments.map(d => (
+            <button
+              key={`dept-filter-${d}`}
+              onClick={() => setDeptFilter(d)}
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150"
+              style={{
+                background: deptFilter === d
+                  ? (d === 'Tümü' ? '#0071e3' : DEPARTMENT_COLORS[d as Department])
+                  : '#f5f5f7',
+                color: deptFilter === d ? 'white' : '#6e6e73',
+                border: `1px solid ${deptFilter === d ? 'transparent' : '#e8e8ed'}`,
+              }}
+            >
+              {d}
+              {d !== 'Tümü' && (
+                <span className="ml-1 opacity-80">
+                  {PROJECTS.filter(p => p.department.includes(d as Department)).length}
+                </span>
+              )}
+            </button>
+          ))}
         </div>
 
         {/* Project Cards */}

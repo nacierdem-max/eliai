@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import AppLogo from '@/components/ui/AppLogo';
-import { LayoutDashboard, Users, FolderKanban, ClipboardList, AlertTriangle, FileText, BarChart3, Settings, ChevronLeft, ChevronRight, Archive } from 'lucide-react';
+import { LayoutDashboard, Users, FolderKanban, ClipboardList, AlertTriangle, FileText, BarChart3, Settings, ChevronLeft, ChevronRight, Archive, BookOpen } from 'lucide-react';
 
 interface NavItem {
   id: string;
@@ -21,7 +21,8 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'nav-risks', label: 'Riskler', icon: AlertTriangle, href: '/risks', badge: 18, badgeColor: 'bg-orange-100 text-orange-500' },
   { id: 'nav-files', label: 'Dosya & Mesaj', icon: FileText, href: '/files' },
   { id: 'nav-analytics', label: 'Analytics / AI', icon: BarChart3, href: '/analytics' },
-  { id: 'nav-logs', label: 'Log & Raporlar', icon: Archive, href: '/logs' },
+  { id: 'nav-logs', label: 'Log & Raporlar', icon: Archive, href: '/logs', badge: 11, badgeColor: 'bg-yellow-100 text-yellow-600' },
+  { id: 'nav-onboarding', label: 'Rol Tanımları', icon: BookOpen, href: '/onboarding' },
 ];
 
 interface SidebarProps {

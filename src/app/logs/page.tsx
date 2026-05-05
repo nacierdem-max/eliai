@@ -1,59 +1,241 @@
 'use client';
 import React, { useState } from 'react';
 import AppLayout from '@/components/AppLayout';
-import { ACTIVITY_LOGS, PERSONS, PROJECTS } from '@/data/mockData';
-import { Archive, Search, Filter, Download } from 'lucide-react';
-import Link from 'next/link';
+import {
+  CHANGE_LOG,
+  DELAY_REPORTS,
+  DELAY_AI_SUMMARY,
+  PERSONS,
+  PROJECTS,
+  TASKS,
+  type ChangeLogEntry,
+} from '@/data/mockData';
+import { Clock, AlertTriangle, TrendingUp, ChevronDown, ChevronUp, Sparkles, Filter, RefreshCw } from 'lucide-react';
 
-const ACTION_COLORS: Record<string, string> = {
-  'Görev Güncellendi': '#3b7dd8',
-  'Dosya Eklendi': '#06b6d4',
-  'Risk Açıldı': '#f97316',
-  'Görev Tamamlandı': '#22c55e',
-  'Mesaj Gönderildi': '#8b5cf6',
-  'Görev Eklendi': '#a78bfa',
-  'Risk Güncellendi': '#eab308',
-  'Görev Gecikti': '#ef4444',
+const ENTITY_COLORS: Record<string, string> = {
+  Görev: '#3b7dd8',
+  Proje: '#8b5cf6',
+  Risk: '#ef4444',
+  Personel: '#22c55e',
+  Dosya: '#f97316',
 };
 
-// Extended logs for demo
-const EXTENDED_LOGS = [
-  ...ACTIVITY_LOGS,
-  { id: 'log-011', date: '03.05.2026 16:20', action: 'Görev Güncellendi', userId: 'p-019', projectId: 'prj-004', detail: 'Mobil App Hata Ayıklama — Gecikmiş statüsüne düştü', result: 'Gecikmiş' },
-  { id: 'log-012', date: '03.05.2026 14:45', action: 'Dosya Eklendi', userId: 'p-002', projectId: 'prj-008', detail: 'pcb_layout_rev4.dwg yüklendi — PCB Rev4 Layout görevine', result: 'Başarılı' },
-  { id: 'log-013', date: '03.05.2026 11:00', action: 'Risk Güncellendi', userId: 'p-029', projectId: 'prj-003', detail: 'SCADA Güvenlik Açığı — Riskli durumuna alındı', result: 'Güncellendi' },
-  { id: 'log-014', date: '02.05.2026 17:15', action: 'Görev Eklendi', userId: 'p-055', projectId: 'prj-007', detail: 'IoT Protokol Entegrasyonu — Plan görevine eklendi', result: 'Başarılı' },
-  { id: 'log-015', date: '02.05.2026 15:30', action: 'Görev Tamamlandı', userId: 'p-059', projectId: 'prj-005', detail: 'Donanım Entegrasyon Testi — Tamamlandı olarak işaretlendi', result: 'Tamamlandı' },
-  { id: 'log-016', date: '01.05.2026 13:00', action: 'Risk Açıldı', userId: 'p-003', projectId: 'prj-001', detail: 'PCB Stok Sıkıntısı riski oluşturuldu', result: 'Açık' },
-  { id: 'log-017', date: '01.05.2026 10:30', action: 'Mesaj Gönderildi', userId: 'p-031', projectId: 'prj-006', detail: 'Melih → Derya: "3D model revizyonu onay bekliyor"', result: 'İletildi' },
-  { id: 'log-018', date: '30.04.2026 16:00', action: 'Görev Güncellendi', userId: 'p-018', projectId: 'prj-003', detail: 'SCADA Arayüz Tasarımı — Plan Dışı olarak işaretlendi', result: 'Plan Dışı' },
-  { id: 'log-019', date: '30.04.2026 14:20', action: 'Dosya Eklendi', userId: 'p-040', projectId: 'prj-005', detail: 'test_raporu_donanim.pdf yüklendi', result: 'Başarılı' },
-  { id: 'log-020', date: '29.04.2026 11:45', action: 'Görev Gecikti', userId: 'p-019', projectId: 'prj-004', detail: 'Mobil App Hata Ayıklama — Deadline aşıldı', result: 'Gecikmiş' },
-];
+function ChangeLogRow({ entry }: { entry: ChangeLogEntry }) {
+  const person = PERSONS.find(p => p.id === entry.changedById);
+  const project = entry.projectId ? PROJECTS.find(p => p.id === entry.projectId) : null;
+  const color = ENTITY_COLORS[entry.entityType] || '#94a3b8';
+
+  return (
+    <div
+      className="flex items-start gap-3 p-3 rounded-xl transition-all hover:bg-muted/30"
+      style={{ borderLeft: `3px solid ${entry.isImportant ? color : '#e8e8ed'}` }}
+    >
+      <div
+        className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5"
+        style={{ background: `${color}15`, color }}
+      >
+        {entry.entityType === 'Görev' ? '📋' : entry.entityType === 'Proje' ? '📁' : entry.entityType === 'Risk' ? '⚠️' : entry.entityType === 'Dosya' ? '📎' : '👤'}
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span
+                className="text-xs font-bold px-1.5 py-0.5 rounded"
+                style={{ background: `${color}15`, color }}
+              >
+                {entry.entityType}
+              </span>
+              <span className="text-sm font-semibold text-foreground truncate">{entry.entityName}</span>
+              {entry.isImportant && (
+                <span className="text-xs font-bold px-1.5 py-0.5 rounded" style={{ background: '#fef3c7', color: '#d97706' }}>
+                  Önemli
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-1 mt-1 text-xs text-muted-foreground flex-wrap">
+              <span className="font-medium text-foreground">{entry.field}</span>
+              <span>değişti:</span>
+              <span className="line-through opacity-60">{entry.oldValue}</span>
+              <span>→</span>
+              <span className="font-semibold" style={{ color }}>{entry.newValue}</span>
+            </div>
+            {project && (
+              <p className="text-xs text-muted-foreground mt-0.5">📁 {project.name}</p>
+            )}
+          </div>
+          <div className="text-right shrink-0">
+            <p className="text-xs text-muted-foreground">{entry.timestamp.split(' ')[1]}</p>
+            <p className="text-xs text-muted-foreground">{entry.timestamp.split(' ')[0]}</p>
+          </div>
+        </div>
+        {person && (
+          <div className="flex items-center gap-1.5 mt-1.5">
+            <div className="w-4 h-4 rounded-full flex items-center justify-center text-xs font-bold" style={{ background: '#e8f0fb', color: '#0071e3', fontSize: '8px' }}>
+              {person.avatar.slice(0, 2)}
+            </div>
+            <span className="text-xs text-muted-foreground">{person.name}</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function DelayReportPanel() {
+  const [showAI, setShowAI] = useState(false);
+  const [expandedReport, setExpandedReport] = useState<string | null>(null);
+
+  return (
+    <div className="space-y-4">
+      {/* AI Summary Banner */}
+      <div
+        className="rounded-2xl p-5 border"
+        style={{ background: 'linear-gradient(135deg, #f0f7ff 0%, #e8f0fb 100%)', borderColor: '#bfdbfe' }}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: '#0071e3' }}>
+              <Sparkles size={18} color="white" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="font-bold text-foreground">Yapay Zeka Özeti</h3>
+                <span className="text-xs px-2 py-0.5 rounded-full font-semibold" style={{ background: '#dbeafe', color: '#1d4ed8' }}>
+                  Mock AI
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {DELAY_AI_SUMMARY.totalReports} gecikme raporu analiz edildi · {DELAY_AI_SUMMARY.generatedAt}
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => setShowAI(!showAI)}
+            className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg transition-all"
+            style={{ background: '#0071e3', color: 'white' }}
+          >
+            {showAI ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            {showAI ? 'Gizle' : 'Özeti Gör'}
+          </button>
+        </div>
+
+        {showAI && (
+          <div className="mt-4 space-y-4">
+            {/* Top Themes */}
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Öne Çıkan Temalar</p>
+              <div className="flex flex-wrap gap-2">
+                {DELAY_AI_SUMMARY.topThemes.map((theme, i) => (
+                  <div
+                    key={`theme-${i}`}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold"
+                    style={{
+                      background: theme.severity === 'Yüksek' ? '#fee2e2' : '#fef3c7',
+                      color: theme.severity === 'Yüksek' ? '#dc2626' : '#d97706',
+                    }}
+                  >
+                    <span>{theme.theme}</span>
+                    <span className="opacity-70">({theme.count})</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Summary text */}
+            <div className="rounded-xl p-4" style={{ background: 'rgba(255,255,255,0.7)' }}>
+              <p className="text-sm leading-relaxed text-foreground">{DELAY_AI_SUMMARY.summary}</p>
+            </div>
+
+            {/* Action items */}
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Önerilen Aksiyonlar</p>
+              <ul className="space-y-2">
+                {DELAY_AI_SUMMARY.actionItems.map((item, i) => (
+                  <li key={`action-${i}`} className="flex items-start gap-2 text-sm">
+                    <div className="w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold" style={{ background: '#0071e3', color: 'white' }}>
+                      {i + 1}
+                    </div>
+                    <span className="text-foreground">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Individual Reports */}
+      <div className="space-y-3">
+        <h3 className="text-sm font-bold text-foreground">Gecikme Raporları ({DELAY_REPORTS.length})</h3>
+        {DELAY_REPORTS.map(report => {
+          const reporter = PERSONS.find(p => p.id === report.reporterId);
+          const task = TASKS.find(t => t.id === report.taskId);
+          const project = PROJECTS.find(p => p.id === report.projectId);
+          const isExpanded = expandedReport === report.id;
+
+          return (
+            <div
+              key={`delay-${report.id}`}
+              className="rounded-xl border overflow-hidden"
+              style={{ borderColor: '#e8e8ed' }}
+            >
+              <button
+                className="w-full flex items-start gap-3 p-4 text-left hover:bg-muted/20 transition-all"
+                onClick={() => setExpandedReport(isExpanded ? null : report.id)}
+              >
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: '#fee2e2', color: '#dc2626' }}>
+                  <AlertTriangle size={14} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-semibold text-foreground truncate">{task?.name}</p>
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full shrink-0" style={{ background: '#fee2e2', color: '#dc2626' }}>
+                      +{report.delayDays} gün
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-0.5">{project?.name} · {reporter?.name} · {report.date}</p>
+                </div>
+                {isExpanded ? <ChevronUp size={14} className="text-muted-foreground shrink-0 mt-1" /> : <ChevronDown size={14} className="text-muted-foreground shrink-0 mt-1" />}
+              </button>
+
+              {isExpanded && (
+                <div className="px-4 pb-4 space-y-3 border-t" style={{ borderColor: '#f0f0f0' }}>
+                  <div className="pt-3">
+                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">Gecikme Nedeni</p>
+                    <p className="text-sm text-foreground leading-relaxed">{report.delayReason}</p>
+                  </div>
+                  <div className="rounded-xl p-3" style={{ background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
+                    <div className="flex items-center gap-1.5 mb-1">
+                      <TrendingUp size={12} style={{ color: '#16a34a' }} />
+                      <p className="text-xs font-bold" style={{ color: '#16a34a' }}>İyileştirme Önerisi</p>
+                    </div>
+                    <p className="text-sm leading-relaxed" style={{ color: '#166534' }}>{report.improvementSuggestion}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export default function LogsPage() {
-  const [search, setSearch] = useState('');
-  const [actionFilter, setActionFilter] = useState('Tümü');
+  const [activeTab, setActiveTab] = useState<'changelog' | 'delays'>('changelog');
+  const [entityFilter, setEntityFilter] = useState<string>('Tümü');
+  const [importantOnly, setImportantOnly] = useState(false);
 
-  const actions = ['Tümü', ...Array.from(new Set(EXTENDED_LOGS.map(l => l.action)))];
+  const entityTypes = ['Tümü', 'Görev', 'Proje', 'Risk', 'Personel'];
 
-  const filtered = EXTENDED_LOGS.filter(log => {
-    const user = PERSONS.find(p => p.id === log.userId);
-    const project = PROJECTS.find(p => p.id === log.projectId);
-    const matchSearch = log.detail.toLowerCase().includes(search.toLowerCase()) ||
-      user?.name.toLowerCase().includes(search.toLowerCase()) ||
-      project?.name.toLowerCase().includes(search.toLowerCase());
-    const matchAction = actionFilter === 'Tümü' || log.action === actionFilter;
-    return matchSearch && matchAction;
+  const filteredLog = CHANGE_LOG.filter(entry => {
+    if (entityFilter !== 'Tümü' && entry.entityType !== entityFilter) return false;
+    if (importantOnly && !entry.isImportant) return false;
+    return true;
   });
 
-  // Stats
-  const stats = [
-    { label: 'Toplam Log', value: 980, color: '#3b7dd8' },
-    { label: 'Bu Hafta', value: EXTENDED_LOGS.length, color: '#22c55e' },
-    { label: 'Risk Kaydı', value: EXTENDED_LOGS.filter(l => l.action.includes('Risk')).length, color: '#f97316' },
-    { label: 'Gecikme', value: EXTENDED_LOGS.filter(l => l.result === 'Gecikmiş').length, color: '#ef4444' },
-  ];
+  const importantCount = CHANGE_LOG.filter(e => e.isImportant).length;
 
   return (
     <AppLayout currentPath="/logs">
@@ -61,141 +243,122 @@ export default function LogsPage() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-foreground">Log & Değişiklikler</h1>
-            <p className="text-muted-foreground text-sm mt-1">980+ kayıt · Tüm departmanlar · 2026</p>
+            <h1 className="text-2xl font-bold text-foreground">Log & Raporlar</h1>
+            <p className="text-muted-foreground text-sm mt-1">
+              Değişiklik kaydı ve gecikme raporları · Son 30 gün
+            </p>
           </div>
-          <div className="flex items-center gap-2">
-            <button className="btn-ghost text-sm flex items-center gap-2">
-              <Filter size={14} /> Filtrele
-            </button>
-            <button className="btn-primary text-sm flex items-center gap-2">
-              <Download size={14} /> Export
-            </button>
-          </div>
+          <button className="flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-xl transition-all" style={{ background: '#e8f0fb', color: '#0071e3' }}>
+            <RefreshCw size={14} />
+            Yenile
+          </button>
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {stats.map(s => (
-            <div key={s.label} className="card-base p-4 text-center border border-border">
-              <p className="text-3xl font-bold tabular-nums" style={{ color: s.color }}>{s.value}</p>
-              <p className="text-xs text-muted-foreground mt-1">{s.label}</p>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            { label: 'Toplam Değişiklik', value: CHANGE_LOG.length, color: '#3b7dd8', icon: '📝' },
+            { label: 'Önemli Değişiklik', value: importantCount, color: '#ef4444', icon: '🔴' },
+            { label: 'Gecikme Raporu', value: DELAY_REPORTS.length, color: '#f97316', icon: '⏰' },
+            { label: 'AI Özet Teması', value: DELAY_AI_SUMMARY.topThemes.length, color: '#8b5cf6', icon: '🤖' },
+          ].map(stat => (
+            <div key={`log-stat-${stat.label}`} className="card-base p-4 flex items-center gap-3">
+              <div className="text-2xl">{stat.icon}</div>
+              <div>
+                <p className="text-xl font-bold tabular-nums" style={{ color: stat.color }}>{stat.value}</p>
+                <p className="text-xs text-muted-foreground">{stat.label}</p>
+              </div>
             </div>
           ))}
         </div>
 
-        {/* Action filter */}
-        <div className="flex items-center gap-2 flex-wrap">
-          {actions.map(a => (
+        {/* Tabs */}
+        <div className="flex items-center gap-1 p-1 rounded-xl w-fit" style={{ background: '#f5f5f7', border: '1px solid #e8e8ed' }}>
+          {[
+            { key: 'changelog', label: '🔔 Değişiklik Logu' },
+            { key: 'delays', label: '⏰ Gecikme Raporları' },
+          ].map(tab => (
             <button
-              key={a}
-              onClick={() => setActionFilter(a)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 ${
-                actionFilter === a
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground'
-              }`}
-              style={actionFilter === a && ACTION_COLORS[a] ? {
-                backgroundColor: `${ACTION_COLORS[a]}20`,
-                color: ACTION_COLORS[a],
-                borderColor: ACTION_COLORS[a],
-              } : {}}
+              key={`tab-${tab.key}`}
+              onClick={() => setActiveTab(tab.key as 'changelog' | 'delays')}
+              className="px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-150"
+              style={{
+                background: activeTab === tab.key ? '#ffffff' : 'transparent',
+                color: activeTab === tab.key ? '#1d1d1f' : '#6e6e73',
+                boxShadow: activeTab === tab.key ? '0 1px 4px rgba(0,0,0,0.08)' : 'none',
+              }}
             >
-              {a}
+              {tab.label}
             </button>
           ))}
-          <div className="relative ml-auto">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder="Log ara..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              className="pl-9 pr-4 py-1.5 bg-muted/40 border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-all w-48"
-            />
-          </div>
         </div>
 
-        {/* Log Table */}
-        <div className="card-base overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-border bg-muted/20">
-                  <th className="text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider px-4 py-3">Tarih</th>
-                  <th className="text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider px-4 py-3">İşlem</th>
-                  <th className="text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider px-4 py-3 hidden sm:table-cell">Kim</th>
-                  <th className="text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider px-4 py-3 hidden md:table-cell">Proje</th>
-                  <th className="text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider px-4 py-3">Detay</th>
-                  <th className="text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider px-4 py-3 hidden lg:table-cell">Sonuç</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {filtered.map(log => {
-                  const user = PERSONS.find(p => p.id === log.userId);
-                  const project = PROJECTS.find(p => p.id === log.projectId);
-                  const actionColor = ACTION_COLORS[log.action] || '#94a3b8';
-                  const resultColor = log.result === 'Başarılı' || log.result === 'Tamamlandı' ? '#22c55e'
-                    : log.result === 'Gecikmiş' ? '#ef4444'
-                    : log.result === 'Açık'? '#f97316' :'#3b7dd8';
-
-                  return (
-                    <tr key={log.id} className="hover:bg-muted/30 transition-colors cursor-pointer group">
-                      <td className="px-4 py-3">
-                        <span className="text-xs text-muted-foreground font-mono whitespace-nowrap">{log.date}</span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span
-                          className="text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap"
-                          style={{ backgroundColor: `${actionColor}20`, color: actionColor }}
-                        >
-                          {log.action}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 hidden sm:table-cell">
-                        <div className="flex items-center gap-2">
-                          <div
-                            className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
-                            style={{ backgroundColor: `${actionColor}20`, color: actionColor }}
-                          >
-                            {user?.avatar.slice(0, 2)}
-                          </div>
-                          <span className="text-xs text-foreground">{user?.name}</span>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 hidden md:table-cell">
-                        <Link
-                          href="/projects"
-                          onClick={e => e.stopPropagation()}
-                          className="text-xs text-primary hover:underline"
-                        >
-                          {project?.name}
-                        </Link>
-                      </td>
-                      <td className="px-4 py-3">
-                        <p className="text-xs text-muted-foreground truncate max-w-[200px]">{log.detail}</p>
-                      </td>
-                      <td className="px-4 py-3 hidden lg:table-cell">
-                        <span
-                          className="text-xs font-semibold px-2 py-0.5 rounded-full"
-                          style={{ backgroundColor: `${resultColor}20`, color: resultColor }}
-                        >
-                          {log.result}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          {filtered.length === 0 && (
-            <div className="text-center py-12 text-muted-foreground">
-              <Archive size={32} className="mx-auto mb-2 opacity-30" />
-              <p className="text-sm">Log bulunamadı</p>
+        {/* Change Log Tab */}
+        {activeTab === 'changelog' && (
+          <div className="space-y-4">
+            {/* Filters */}
+            <div className="flex items-center gap-2 flex-wrap">
+              <Filter size={14} className="text-muted-foreground" />
+              {entityTypes.map(type => (
+                <button
+                  key={`entity-filter-${type}`}
+                  onClick={() => setEntityFilter(type)}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
+                  style={{
+                    background: entityFilter === type ? '#0071e3' : '#f5f5f7',
+                    color: entityFilter === type ? 'white' : '#6e6e73',
+                    border: `1px solid ${entityFilter === type ? '#0071e3' : '#e8e8ed'}`,
+                  }}
+                >
+                  {type}
+                  {type !== 'Tümü' && (
+                    <span className="ml-1 opacity-70">
+                      {CHANGE_LOG.filter(e => e.entityType === type).length}
+                    </span>
+                  )}
+                </button>
+              ))}
+              <button
+                onClick={() => setImportantOnly(!importantOnly)}
+                className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
+                style={{
+                  background: importantOnly ? '#fef3c7' : '#f5f5f7',
+                  color: importantOnly ? '#d97706' : '#6e6e73',
+                  border: `1px solid ${importantOnly ? '#fcd34d' : '#e8e8ed'}`,
+                }}
+              >
+                <AlertTriangle size={12} />
+                Sadece Önemli ({importantCount})
+              </button>
             </div>
-          )}
-        </div>
+
+            {/* Log entries */}
+            <div className="card-base p-4 space-y-1">
+              {filteredLog.length === 0 ? (
+                <p className="text-center text-muted-foreground py-8 text-sm">Filtre kriterlerine uygun kayıt bulunamadı.</p>
+              ) : (
+                filteredLog.map(entry => (
+                  <ChangeLogRow key={`cl-row-${entry.id}`} entry={entry} />
+                ))
+              )}
+            </div>
+
+            {/* Year transition note */}
+            <div className="rounded-xl p-4 flex items-start gap-3" style={{ background: '#f0f7ff', border: '1px solid #bfdbfe' }}>
+              <Clock size={16} style={{ color: '#0071e3' }} className="shrink-0 mt-0.5" />
+              <div>
+                <p className="text-sm font-semibold" style={{ color: '#1d4ed8' }}>Yıl Geçişi Takibi</p>
+                <p className="text-xs mt-0.5" style={{ color: '#3b82f6' }}>
+                  Aralık 2025&apos;ten Ocak 2026&apos;ya geçen projeler otomatik olarak yeni dönemde devam ediyor.
+                  Log kaydında &quot;Yıl Geçişi&quot; etiketiyle işaretlenmiş kayıtları görebilirsiniz.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Delay Reports Tab */}
+        {activeTab === 'delays' && <DelayReportPanel />}
       </div>
     </AppLayout>
   );
