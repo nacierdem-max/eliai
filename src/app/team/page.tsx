@@ -2,19 +2,19 @@
 import React, { useState } from 'react';
 import AppLayout from '@/components/AppLayout';
 import { PERSONS, DEPARTMENT_COLORS, type Person, type Department } from '@/data/mockData';
-import { Users, Search, Filter, X, ChevronRight, AlertTriangle } from 'lucide-react';
-import MemberDetailModal from './components/MemberDetailModal';
+import { Users, Search, Filter, X, ChevronRight, AlertTriangle, BarChart2 } from 'lucide-react';
+import MemberInlineDetail from './components/MemberInlineDetail';
+import TeamGanttView from './components/TeamGanttView';
 
 const DEPARTMENTS: Department[] = ['Elektronik', 'Yazılım', 'Mekanik', 'Test', 'Otomasyon', 'Donanım', 'Saha', 'Ürün', 'Lojistik', 'Destek'];
 
-const DEPT_COUNTS: Record<Department, number> = {
-  Elektronik: 16, Yazılım: 15, Mekanik: 8, Test: 10, Otomasyon: 10, Donanım: 8, Saha: 9, Ürün: 8, Lojistik: 8, Destek: 7,
-};
+type PageView = 'grid' | 'gantt';
 
 export default function TeamPage() {
   const [search, setSearch] = useState('');
   const [selectedDept, setSelectedDept] = useState<Department | 'Tümü'>('Tümü');
   const [selectedPerson, setSelectedPerson] = useState<Person | null>(null);
+  const [pageView, setPageView] = useState<PageView>('grid');
 
   const filtered = PERSONS.filter(p => {
     const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -29,6 +29,14 @@ export default function TeamPage() {
     color: DEPARTMENT_COLORS[dept],
   }));
 
+  function handleCardClick(person: Person) {
+    if (selectedPerson?.id === person.id) {
+      setSelectedPerson(null);
+    } else {
+      setSelectedPerson(person);
+    }
+  }
+
   return (
     <AppLayout currentPath="/team">
       <div className="space-y-6">
@@ -39,6 +47,25 @@ export default function TeamPage() {
             <p className="text-muted-foreground text-sm mt-1">100 personel · 10 departman · 2026 Aktif Dönemi</p>
           </div>
           <div className="flex items-center gap-2">
+            {/* View toggle */}
+            <div className="flex items-center bg-muted rounded-xl p-1">
+              <button
+                onClick={() => setPageView('grid')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all ${
+                  pageView === 'grid' ? 'bg-white text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <Users size={14} /> Personel
+              </button>
+              <button
+                onClick={() => { setPageView('gantt'); setSelectedPerson(null); }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all ${
+                  pageView === 'gantt' ? 'bg-white text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <BarChart2 size={14} /> Gantt
+              </button>
+            </div>
             <button className="btn-ghost text-sm flex items-center gap-2">
               <Filter size={14} /> Filtrele
             </button>
@@ -91,99 +118,118 @@ export default function TeamPage() {
           <span className="text-xs text-muted-foreground">{filtered.length} kişi</span>
         </div>
 
-        {/* Person Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {filtered.map(person => {
-            const deptColor = DEPARTMENT_COLORS[person.department] || '#94a3b8';
-            const isOverloaded = person.activeTasks >= 7;
-            const barWidth = (person.activeTasks / 12) * 100;
+        {/* ── GANTT VIEW ── */}
+        {pageView === 'gantt' && (
+          <TeamGanttView filteredPersons={filtered} />
+        )}
 
-            return (
-              <div
-                key={person.id}
-                onClick={() => setSelectedPerson(person)}
-                className="card-base p-4 cursor-pointer hover:scale-[1.02] hover:shadow-elevated transition-all duration-200 border border-border hover:border-current group"
-                style={{ '--hover-border': deptColor } as React.CSSProperties}
-              >
-                {/* Top */}
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-center gap-3">
+        {/* ── GRID VIEW ── */}
+        {pageView === 'grid' && (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              {filtered.map(person => {
+                const deptColor = DEPARTMENT_COLORS[person.department] || '#94a3b8';
+                const isOverloaded = person.activeTasks >= 7;
+                const barWidth = (person.activeTasks / 12) * 100;
+                const isSelected = selectedPerson?.id === person.id;
+
+                return (
+                  <React.Fragment key={person.id}>
                     <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold text-white shrink-0"
-                      style={{ backgroundColor: deptColor }}
+                      onClick={() => handleCardClick(person)}
+                      className={`card-base p-4 cursor-pointer hover:scale-[1.02] hover:shadow-elevated transition-all duration-200 border hover:border-current group ${
+                        isSelected ? 'shadow-elevated scale-[1.01]' : 'border-border'
+                      }`}
+                      style={isSelected ? { borderColor: deptColor, backgroundColor: `${deptColor}08` } : {}}
                     >
-                      {person.avatar}
+                      {/* Top */}
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center gap-3">
+                          <div
+                            className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold text-white shrink-0"
+                            style={{ backgroundColor: deptColor }}
+                          >
+                            {person.avatar}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-foreground truncate">{person.name}</p>
+                            <p className="text-xs text-muted-foreground truncate">{person.title}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          {isOverloaded && <AlertTriangle size={14} className="text-orange-400 shrink-0 mt-0.5" />}
+                          <ChevronRight
+                            size={14}
+                            className={`text-muted-foreground transition-all ${isSelected ? 'rotate-90 text-primary' : 'group-hover:text-primary'}`}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Dept badge */}
+                      <span
+                        className="inline-block text-xs font-semibold px-2 py-0.5 rounded-full mb-3"
+                        style={{ backgroundColor: `${deptColor}20`, color: deptColor }}
+                      >
+                        {person.department}
+                      </span>
+
+                      {/* Stats row */}
+                      <div className="grid grid-cols-3 gap-2 mb-3">
+                        {[
+                          { label: 'Proje', value: person.activeProjects, color: '#3b7dd8' },
+                          { label: 'Görev', value: person.activeTasks, color: isOverloaded ? '#f97316' : deptColor },
+                          { label: 'Bitti', value: person.completedTasks, color: '#22c55e' },
+                        ].map(s => (
+                          <div key={s.label} className="text-center bg-muted/30 rounded-lg py-1.5">
+                            <p className="text-sm font-bold tabular-nums" style={{ color: s.color }}>{s.value}</p>
+                            <p className="text-xs text-muted-foreground">{s.label}</p>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Workload bar */}
+                      <div>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-xs text-muted-foreground">Yük</span>
+                          <span className="text-xs font-semibold" style={{ color: isOverloaded ? '#f97316' : deptColor }}>
+                            {person.activeTasks} aktif
+                          </span>
+                        </div>
+                        <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full transition-all duration-500"
+                            style={{ width: `${Math.min(barWidth, 100)}%`, backgroundColor: isOverloaded ? '#f97316' : deptColor }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Footer */}
+                      <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
+                        <span className="text-xs text-muted-foreground truncate">{person.email}</span>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-foreground truncate">{person.name}</p>
-                      <p className="text-xs text-muted-foreground truncate">{person.title}</p>
-                    </div>
-                  </div>
-                  {isOverloaded && (
-                    <AlertTriangle size={14} className="text-orange-400 shrink-0 mt-0.5" />
-                  )}
-                </div>
 
-                {/* Dept badge */}
-                <span
-                  className="inline-block text-xs font-semibold px-2 py-0.5 rounded-full mb-3"
-                  style={{ backgroundColor: `${deptColor}20`, color: deptColor }}
-                >
-                  {person.department}
-                </span>
+                    {/* Inline detail panel — rendered right after the selected card */}
+                    {isSelected && (
+                      <MemberInlineDetail
+                        person={person}
+                        onClose={() => setSelectedPerson(null)}
+                      />
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </div>
 
-                {/* Stats row */}
-                <div className="grid grid-cols-3 gap-2 mb-3">
-                  {[
-                    { label: 'Proje', value: person.activeProjects, color: '#3b7dd8' },
-                    { label: 'Görev', value: person.activeTasks, color: isOverloaded ? '#f97316' : deptColor },
-                    { label: 'Bitti', value: person.completedTasks, color: '#22c55e' },
-                  ].map(s => (
-                    <div key={s.label} className="text-center bg-muted/30 rounded-lg py-1.5">
-                      <p className="text-sm font-bold tabular-nums" style={{ color: s.color }}>{s.value}</p>
-                      <p className="text-xs text-muted-foreground">{s.label}</p>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Workload bar */}
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs text-muted-foreground">Yük</span>
-                    <span className="text-xs font-semibold" style={{ color: isOverloaded ? '#f97316' : deptColor }}>
-                      {person.activeTasks} aktif
-                    </span>
-                  </div>
-                  <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-all duration-500"
-                      style={{ width: `${Math.min(barWidth, 100)}%`, backgroundColor: isOverloaded ? '#f97316' : deptColor }}
-                    />
-                  </div>
-                </div>
-
-                {/* Footer */}
-                <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
-                  <span className="text-xs text-muted-foreground truncate">{person.email}</span>
-                  <ChevronRight size={14} className="text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
-                </div>
+            {filtered.length === 0 && (
+              <div className="text-center py-16 text-muted-foreground">
+                <Users size={40} className="mx-auto mb-3 opacity-30" />
+                <p className="text-sm">Sonuç bulunamadı</p>
               </div>
-            );
-          })}
-        </div>
-
-        {filtered.length === 0 && (
-          <div className="text-center py-16 text-muted-foreground">
-            <Users size={40} className="mx-auto mb-3 opacity-30" />
-            <p className="text-sm">Sonuç bulunamadı</p>
-          </div>
+            )}
+          </>
         )}
       </div>
-
-      {/* Member Detail Modal */}
-      {selectedPerson && (
-        <MemberDetailModal person={selectedPerson} onClose={() => setSelectedPerson(null)} />
-      )}
     </AppLayout>
   );
 }
